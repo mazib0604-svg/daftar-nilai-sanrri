@@ -70,6 +70,7 @@ fun IBFarmAuth() {
 fun LoginScreen(onLoginSuccess: () -> Unit) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var confirmPassword by remember { mutableStateOf("") }
     var isRegister by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
@@ -159,6 +160,18 @@ OutlinedTextField(
     modifier = Modifier.fillMaxWidth()
 )
 
+if (isRegister) {
+    Spacer(modifier = Modifier.height(12.dp))
+
+    OutlinedTextField(
+        value = confirmPassword,
+        onValueChange = { confirmPassword = it },
+        label = { Text("Konfirmasi Password") },
+        singleLine = true,
+        visualTransformation = PasswordVisualTransformation(),
+        modifier = Modifier.fillMaxWidth()
+    )
+}
                     Spacer(modifier = Modifier.height(16.dp))
 
                     if (message.isNotBlank()) {
@@ -173,8 +186,14 @@ OutlinedTextField(
                     Button(
                         onClick = {
                             if (email.isBlank() || password.length < 6) {
-                                message = "Isi email dan password minimal 6 karakter."
-                                return@Button
+    message = "Isi email dan password minimal 6 karakter."
+    return@Button
+}
+
+if (isRegister && password != confirmPassword) {
+    message = "Konfirmasi password tidak sama."
+    return@Button
+}
                             }
 
                             scope.launch {
@@ -200,6 +219,7 @@ OutlinedTextField(
                                         message = "Pendaftaran berhasil. Silakan periksa email untuk verifikasi, lalu login."
                                         isRegister = false
                                         password = ""
+                                        confirmPassword = ""
                                     } else {
                                         onLoginSuccess()
                                     }
@@ -232,6 +252,7 @@ OutlinedTextField(
                         onClick = {
                             isRegister = !isRegister
                             message = ""
+                            confirmPassword = ""
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) {
