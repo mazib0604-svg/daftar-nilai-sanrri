@@ -24,12 +24,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        handleDeepLink(intent)
+        SupabaseClient.client.handleDeeplinks(intent)
 
         setContent {
             MaterialTheme {
@@ -41,8 +42,10 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        handleDeepLink(intent)
+
+        SupabaseClient.client.handleDeeplinks(intent)
     }
+}
 
     private fun handleDeepLink(intent: android.content.Intent?) {
         val data = intent?.data ?: return
