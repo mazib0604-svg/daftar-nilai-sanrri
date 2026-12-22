@@ -77,6 +77,34 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
 
     val scope = rememberCoroutineScope()
     val green = androidx.compose.ui.graphics.Color(0xFF124B35)
+    val sendPasswordReset = {
+    if (!android.util.Patterns.EMAIL_ADDRESS
+            .matcher(email.trim())
+            .matches()
+    ) {
+        message = "Masukkan email yang benar terlebih dahulu."
+    } else {
+        scope.launch {
+            loading = true
+            message = ""
+
+            try {
+                withContext(Dispatchers.IO) {
+                    SupabaseClient.client.auth.resetPasswordForEmail(
+                        email = email.trim()
+                    )
+                }
+
+                message = "Jika email terdaftar, tautan pemulihan akan dikirim. Silakan periksa inbox atau spam."
+
+            } catch (e: Exception) {
+                message = "Gagal mengirim email pemulihan. Silakan coba lagi."
+            } finally {
+                loading = false
+            }
+        }
+    }
+}
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -159,7 +187,24 @@ OutlinedTextField(
     },
     modifier = Modifier.fillMaxWidth()
 )
-
+if (!isRegister) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.End
+    ) {
+        TextButton(
+            onClick = {
+                sendPasswordReset()
+            },
+            enabled = !loading
+        ) {
+            Text(
+                text = "Lupa Password?",
+                color = green
+            )
+        }
+    }
+}
 if (isRegister) {
     Spacer(modifier = Modifier.height(12.dp))
 
