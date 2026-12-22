@@ -9,7 +9,7 @@ object SupabaseClient {
 
     val client = createSupabaseClient(
         supabaseUrl = "https://aeedbkgcwghnmahaxwbw.supabase.co",
-        supabaseKey = "Msb_publishable_iwF7GrnevtJBooSplb4WSQ_2jti_lR7"
+        supabaseKey = "sb_publishable_iwF7GrnevtJBooSplb4WSQ_2jti_lR7"
     ) {
         install(Auth)
         install(Postgrest)
