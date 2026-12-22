@@ -4,17 +4,21 @@ package com.ibfarm.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.jan.supabase.auth.providers.Email
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -22,97 +26,243 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             MaterialTheme {
-                IBFarmDashboard()
+                IBFarmAuth()
             }
         }
     }
 }
 
 @Composable
-fun IBFarmDashboard() {
-    val green = Color(0xFF176B45)
-    val background = Color(0xFFF4F7F4)
+fun IBFarmAuth() {
+    var loggedIn by remember { mutableStateOf(false) }
+    var checking by remember { mutableStateOf(true) }
 
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = background
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(20.dp)
+    LaunchedEffect(Unit) {
+        loggedIn = withContext(Dispatchers.IO) {
+            SupabaseClient.client.auth.currentSessionOrNull() != null
+        }
+        checking = false
+    }
+
+    if (checking) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
         ) {
-            Text(
-                text = "IB FARM",
-                fontSize = 30.sp,
-                fontWeight = FontWeight.Bold,
-                color = green
-            )
-
-            Text(
-                text = "Manajemen Peternakan Ayam",
-                fontSize = 14.sp,
-                color = Color.Gray
-            )
-
-            Spacer(modifier = Modifier.height(28.dp))
-
-            Text(
-                text = "Dashboard Peternakan",
-                fontSize = 21.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.DarkGray
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            DashboardCard("Jumlah Indukan", "0 ekor", green)
-            DashboardCard("Telur Dierami", "0 butir", green)
-            DashboardCard("DOC Menetas", "0 ekor", green)
-            DashboardCard("Ayam Hidup", "0 ekor", green)
-            DashboardCard("Ayam Terjual", "0 ekor", green)
-            DashboardCard("Ayam Mati", "0 ekor", green)
+            CircularProgressIndicator()
+        }
+    } else if (loggedIn) {
+        WelcomeScreen {
+            loggedIn = false
+        }
+    } else {
+        LoginScreen {
+            loggedIn = true
         }
     }
 }
 
 @Composable
-fun DashboardCard(
-    title: String,
-    value: String,
-    green: Color
-) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(bottom = 12.dp),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = Color.White
-        ),
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = 2.dp
-        )
+fun LoginScreen(onLoginSuccess: () -> Unit) {
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var isRegister by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf("") }
+    var loading by remember { mutableStateOf(false) }
+
+    val scope = rememberCoroutineScope()
+    val green = androidx.compose.ui.graphics.Color(0xFF124B35)
+
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = androidx.compose.ui.graphics.Color(0xFFF4F7F4)
     ) {
-        Row(
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(18.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+                .fillMaxSize()
+                .padding(24.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = title,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Medium
+                text = "IB FARM",
+                fontSize = 34.sp,
+                color = green,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
             )
 
             Text(
-                text = value,
-                fontSize = 17.sp,
-                fontWeight = FontWeight.Bold,
-                color = green
+                text = "Manajemen Peternakan Ayam",
+                color = androidx.compose.ui.graphics.Color.Gray
             )
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = androidx.compose.ui.graphics.Color.White
+                )
+            ) {
+                Column(modifier = Modifier.padding(22.dp)) {
+                    Text(
+                        text = if (isRegister) "Buat Akun Baru" else "Selamat Datang",
+                        fontSize = 23.sp,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                    )
+
+                    Spacer(modifier = Modifier.height(20.dp))
+
+                    OutlinedTextField(
+                        value = email,
+                        onValueChange = { email = it },
+                        label = { Text("Email") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Email
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    OutlinedTextField(
+                        value = password,
+                        onValueChange = { password = it },
+                        label = { Text("Password") },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    if (message.isNotBlank()) {
+                        Text(
+                            text = message,
+                            color = green,
+                            fontSize = 13.sp
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                    }
+
+                    Button(
+                        onClick = {
+                            if (email.isBlank() || password.length < 6) {
+                                message = "Isi email dan password minimal 6 karakter."
+                                return@Button
+                            }
+
+                            scope.launch {
+                                loading = true
+                                message = ""
+
+                                try {
+                                    withContext(Dispatchers.IO) {
+                                        if (isRegister) {
+                                            SupabaseClient.client.auth.signUpWith(Email) {
+                                                this.email = email.trim()
+                                                this.password = password
+                                            }
+                                        } else {
+                                            SupabaseClient.client.auth.signInWith(Email) {
+                                                this.email = email.trim()
+                                                this.password = password
+                                            }
+                                        }
+                                    }
+
+                                    if (isRegister) {
+                                        message = "Pendaftaran berhasil. Silakan periksa email untuk verifikasi, lalu login."
+                                        isRegister = false
+                                        password = ""
+                                    } else {
+                                        onLoginSuccess()
+                                    }
+                                } catch (e: Exception) {
+                                    message = e.message ?: "Terjadi kesalahan. Silakan coba lagi."
+                                } finally {
+                                    loading = false
+                                }
+                            }
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(50.dp),
+                        enabled = !loading,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = green
+                        )
+                    ) {
+                        if (loading) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(22.dp),
+                                color = androidx.compose.ui.graphics.Color.White
+                            )
+                        } else {
+                            Text(if (isRegister) "DAFTAR" else "MASUK")
+                        }
+                    }
+
+                    TextButton(
+                        onClick = {
+                            isRegister = !isRegister
+                            message = ""
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            if (isRegister)
+                                "Sudah punya akun? Login"
+                            else
+                                "Belum punya akun? Daftar"
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun WelcomeScreen(onLogout: () -> Unit) {
+    val scope = rememberCoroutineScope()
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = "IB FARM",
+            fontSize = 34.sp,
+            color = androidx.compose.ui.graphics.Color(0xFF124B35),
+            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Text("Login berhasil!")
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Button(
+            onClick = {
+                scope.launch {
+                    withContext(Dispatchers.IO) {
+                        SupabaseClient.client.auth.signOut()
+                    }
+                    onLogout()
+                }
+            },
+            colors = ButtonDefaults.buttonColors(
+                containerColor = androidx.compose.ui.graphics.Color(0xFF124B35)
+            )
+        ) {
+            Text("Keluar Akun")
         }
     }
 }
