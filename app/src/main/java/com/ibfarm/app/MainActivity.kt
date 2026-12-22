@@ -185,10 +185,18 @@ if (isRegister) {
 
                     Button(
     onClick = {
-        if (email.isBlank() || password.length < 6) {
-            message = "Isi email dan password minimal 6 karakter."
-            return@Button
-        }
+       if (!android.util.Patterns.EMAIL_ADDRESS
+        .matcher(email.trim())
+        .matches()
+) {
+    message = "Format email belum benar."
+    return@Button
+}
+
+if (password.length < 6) {
+    message = "Password minimal 6 karakter."
+    return@Button
+}
 
         if (isRegister && password != confirmPassword) {
             message = "Konfirmasi password tidak sama."
