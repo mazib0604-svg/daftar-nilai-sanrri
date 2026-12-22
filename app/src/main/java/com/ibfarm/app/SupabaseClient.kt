@@ -11,7 +11,11 @@ object SupabaseClient {
         supabaseUrl = "https://aeedbkgcwghnmahaxwbw.supabase.co",
         supabaseKey = "sb_publishable_iwF7GrnevtJBooSplb4WSQ_2jti_lR7"
     ) {
-        install(Auth)
-        install(Postgrest)
+        install(Auth) {
+    host = "reset-password"
+    scheme = "ibfarm"
+}
+
+install(Postgrest)
     }
 }
