@@ -184,69 +184,69 @@ if (isRegister) {
                     }
 
                     Button(
-                        onClick = {
-                            if (email.isBlank() || password.length < 6) {
-    message = "Isi email dan password minimal 6 karakter."
-    return@Button
-}
+    onClick = {
+        if (email.isBlank() || password.length < 6) {
+            message = "Isi email dan password minimal 6 karakter."
+            return@Button
+        }
 
-if (isRegister && password != confirmPassword) {
-    message = "Konfirmasi password tidak sama."
-    return@Button
-}
-                            }
+        if (isRegister && password != confirmPassword) {
+            message = "Konfirmasi password tidak sama."
+            return@Button
+        }
 
-                            scope.launch {
-                                loading = true
-                                message = ""
+        scope.launch {
+            loading = true
+            message = ""
 
-                                try {
-                                    withContext(Dispatchers.IO) {
-                                        if (isRegister) {
-                                            SupabaseClient.client.auth.signUpWith(Email) {
-                                                this.email = email.trim()
-                                                this.password = password
-                                            }
-                                        } else {
-                                            SupabaseClient.client.auth.signInWith(Email) {
-                                                this.email = email.trim()
-                                                this.password = password
-                                            }
-                                        }
-                                    }
-
-                                    if (isRegister) {
-                                        message = "Pendaftaran berhasil. Silakan periksa email untuk verifikasi, lalu login."
-                                        isRegister = false
-                                        password = ""
-                                        confirmPassword = ""
-                                    } else {
-                                        onLoginSuccess()
-                                    }
-                                } catch (e: Exception) {
-                                    message = e.message ?: "Terjadi kesalahan. Silakan coba lagi."
-                                } finally {
-                                    loading = false
-                                }
-                            }
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(50.dp),
-                        enabled = !loading,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = green
-                        )
-                    ) {
-                        if (loading) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(22.dp),
-                                color = androidx.compose.ui.graphics.Color.White
-                            )
-                        } else {
-                            Text(if (isRegister) "DAFTAR" else "MASUK")
+            try {
+                withContext(Dispatchers.IO) {
+                    if (isRegister) {
+                        SupabaseClient.client.auth.signUpWith(Email) {
+                            this.email = email.trim()
+                            this.password = password
+                        }
+                    } else {
+                        SupabaseClient.client.auth.signInWith(Email) {
+                            this.email = email.trim()
+                            this.password = password
                         }
                     }
+                }
+
+                if (isRegister) {
+                    message = "Pendaftaran berhasil. Silakan periksa email untuk verifikasi, lalu login."
+                    isRegister = false
+                    password = ""
+                    confirmPassword = ""
+                } else {
+                    onLoginSuccess()
+                }
+
+            } catch (e: Exception) {
+                message = e.message ?: "Terjadi kesalahan. Silakan coba lagi."
+            } finally {
+                loading = false
+            }
+        }
+    },
+    modifier = Modifier
+        .fillMaxWidth()
+        .height(50.dp),
+    enabled = !loading,
+    colors = ButtonDefaults.buttonColors(
+        containerColor = green
+    )
+) {
+    if (loading) {
+        CircularProgressIndicator(
+            modifier = Modifier.size(22.dp),
+            color = androidx.compose.ui.graphics.Color.White
+        )
+    } else {
+        Text(if (isRegister) "DAFTAR" else "MASUK")
+    }
+}
 
                     TextButton(
                         onClick = {
