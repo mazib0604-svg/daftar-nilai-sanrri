@@ -133,14 +133,31 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
 
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    OutlinedTextField(
-                        value = password,
-                        onValueChange = { password = it },
-                        label = { Text("Password") },
-                        singleLine = true,
-                        visualTransformation = PasswordVisualTransformation(),
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                   var passwordVisible by remember { mutableStateOf(false) }
+
+OutlinedTextField(
+    value = password,
+    onValueChange = { password = it },
+    label = { Text("Password") },
+    singleLine = true,
+    visualTransformation = if (passwordVisible) {
+        androidx.compose.ui.text.input.VisualTransformation.None
+    } else {
+        PasswordVisualTransformation()
+    },
+    trailingIcon = {
+        TextButton(
+            onClick = {
+                passwordVisible = !passwordVisible
+            }
+        ) {
+            Text(
+                if (passwordVisible) "SEMBUNYIKAN" else "LIHAT"
+            )
+        }
+    },
+    modifier = Modifier.fillMaxWidth()
+)
 
                     Spacer(modifier = Modifier.height(16.dp))
 
