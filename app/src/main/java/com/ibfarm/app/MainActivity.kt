@@ -27,14 +27,24 @@ import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
 
+    private var isPasswordRecovery by mutableStateOf(false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        isPasswordRecovery =
+            intent.data?.host == "reset-password"
 
         SupabaseClient.client.handleDeeplinks(intent)
 
         setContent {
             MaterialTheme {
-                IBFarmAuth()
+                IBFarmAuth(
+                    isPasswordRecovery = isPasswordRecovery,
+                    onRecoveryComplete = {
+                        isPasswordRecovery = false
+                    }
+                )
             }
         }
     }
@@ -43,11 +53,17 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
 
+        isPasswordRecovery =
+            intent.data?.host == "reset-password"
+
         SupabaseClient.client.handleDeeplinks(intent)
     }
 }
 @Composable
-fun IBFarmAuth() {
+fun IBFarmAuth(
+    isPasswordRecovery: Boolean,
+    onRecoveryComplete: () -> Unit
+) {
     var loggedIn by remember { mutableStateOf(false) }
     var checking by remember { mutableStateOf(true) }
 
@@ -64,6 +80,11 @@ fun IBFarmAuth() {
             contentAlignment = Alignment.Center
         ) {
             CircularProgressIndicator()
+        }
+    } else if (isPasswordRecovery) {
+        ResetPasswordScreen {
+            onRecoveryComplete()
+            loggedIn = false
         }
     } else if (loggedIn) {
         WelcomeScreen {
@@ -325,6 +346,143 @@ if (password.length < 6) {
                             else
                                 "Belum punya akun? Daftar"
                         )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun ResetPasswordScreen(onSuccess: () -> Unit) {
+    var password by remember { mutableStateOf("") }
+    var confirmPassword by remember { mutableStateOf("") }
+    var message by remember { mutableStateOf("") }
+    var loading by remember { mutableStateOf(false) }
+
+    val scope = rememberCoroutineScope()
+    val green = androidx.compose.ui.graphics.Color(0xFF124B35)
+
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = androidx.compose.ui.graphics.Color(0xFFF4F7F4)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(24.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                "IB FARM",
+                fontSize = 34.sp,
+                color = green,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = androidx.compose.ui.graphics.Color.White
+                )
+            ) {
+                Column(modifier = Modifier.padding(22.dp)) {
+                    Text(
+                        "Buat Password Baru",
+                        fontSize = 22.sp,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                    )
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    OutlinedTextField(
+                        value = password,
+                        onValueChange = { password = it },
+                        label = { Text("Password Baru") },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    OutlinedTextField(
+                        value = confirmPassword,
+                        onValueChange = { confirmPassword = it },
+                        label = { Text("Konfirmasi Password Baru") },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    if (message.isNotBlank()) {
+                        Text(message, color = green)
+                        Spacer(modifier = Modifier.height(12.dp))
+                    }
+
+                    Button(
+                        onClick = {
+                            if (password.length < 6) {
+                                message = "Password minimal 6 karakter."
+                                return@Button
+                            }
+
+                            if (password != confirmPassword) {
+                                message = "Konfirmasi password tidak sama."
+                                return@Button
+                            }
+
+                            scope.launch {
+                                loading = true
+                                message = ""
+
+                                try {
+                                    withContext(Dispatchers.IO) {
+                                        SupabaseClient.client.auth.updateUser {
+                                            this.password = password
+                                        }
+                                    }
+
+                                    message = "Password berhasil diperbarui."
+
+                                    withContext(Dispatchers.IO) {
+                                        SupabaseClient.client.auth.signOut()
+                                    }
+
+                                    onSuccess()
+
+                                } catch (e: Exception) {
+                                    message = e.message
+                                        ?: "Gagal memperbarui password."
+                                } finally {
+                                    loading = false
+                                }
+                            }
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(50.dp),
+                        enabled = !loading,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = green
+                        )
+                    ) {
+                        if (loading) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(22.dp),
+                                color = androidx.compose.ui.graphics.Color.White
+                            )
+                        } else {
+                            Text("SIMPAN PASSWORD BARU")
+                        }
                     }
                 }
             }
