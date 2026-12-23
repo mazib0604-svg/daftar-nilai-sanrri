@@ -59,6 +59,7 @@ class MainActivity : ComponentActivity() {
         SupabaseClient.client.handleDeeplinks(intent)
     }
 }
+
 @Composable
 fun IBFarmAuth(
     isPasswordRecovery: Boolean,
@@ -66,11 +67,19 @@ fun IBFarmAuth(
 ) {
     var loggedIn by remember { mutableStateOf(false) }
     var checking by remember { mutableStateOf(true) }
+    var farmId by remember { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(loggedIn) {
         loggedIn = withContext(Dispatchers.IO) {
             SupabaseClient.client.auth.currentSessionOrNull() != null
         }
+
+        if (loggedIn && !isPasswordRecovery) {
+            farmId = withContext(Dispatchers.IO) {
+                FarmRepository.getMyFarmId()
+            }
+        }
+
         checking = false
     }
 
@@ -86,16 +95,23 @@ fun IBFarmAuth(
             onRecoveryComplete()
             loggedIn = false
         }
-    } else if (loggedIn) {
-        WelcomeScreen {
-            loggedIn = false
-        }
-    } else {
+    } else if (!loggedIn) {
         LoginScreen {
             loggedIn = true
+            checking = true
+        }
+    } else if (farmId == null) {
+        CreateFarmScreen { newFarmId ->
+            farmId = newFarmId
+        }
+    } else {
+        WelcomeScreen {
+            loggedIn = false
+            farmId = null
         }
     }
 }
+
 
 @Composable
 fun LoginScreen(onLoginSuccess: () -> Unit) {
