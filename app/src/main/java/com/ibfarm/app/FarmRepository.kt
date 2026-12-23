@@ -2,21 +2,19 @@
 package com.ibfarm.app
 
 import io.github.jan.supabase.postgrest.postgrest
-import kotlinx.serialization.Serializable
-
-@Serializable
-data class CreateFarmParams(
-    val p_farm_name: String
-)
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
 object FarmRepository {
 
     suspend fun createFarm(name: String): String {
         val result = SupabaseClient.client.postgrest.rpc(
-            "create_farm",
-            CreateFarmParams(name.trim())
+            function = "create_farm",
+            parameters = buildJsonObject {
+                put("p_farm_name", name.trim())
+            }
         )
 
-        return result.decodeSingle<String>()
+        return result.data.trim('"')
     }
 }
