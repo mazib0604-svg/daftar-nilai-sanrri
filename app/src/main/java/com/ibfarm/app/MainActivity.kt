@@ -30,35 +30,14 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        SupabaseClient.client.handleDeeplinks(intent)
-
         setContent {
             MaterialTheme {
                 IBFarmAuth()
             }
         }
     }
-
-    override fun onNewIntent(intent: android.content.Intent) {
-        super.onNewIntent(intent)
-        setIntent(intent)
-
-        SupabaseClient.client.handleDeeplinks(intent)
-    }
 }
 
-    private fun handleDeepLink(intent: android.content.Intent?) {
-        val data = intent?.data ?: return
-
-        if (
-            data.scheme == "ibfarm" &&
-            data.host == "reset-password"
-        ) {
-            // Tautan pemulihan diterima.
-            // Tahap berikutnya akan menampilkan halaman password baru.
-        }
-    }
-}
 
 @Composable
 fun IBFarmAuth() {
