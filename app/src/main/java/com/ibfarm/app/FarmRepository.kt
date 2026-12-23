@@ -1,4 +1,3 @@
-
 package com.ibfarm.app
 
 import io.github.jan.supabase.auth.auth
@@ -8,6 +7,11 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+
+data class FarmInfo(
+    val id: String,
+    val name: String
+)
 
 object FarmRepository {
 
@@ -22,21 +26,55 @@ object FarmRepository {
         return result.data.trim('"')
     }
 
-    suspend fun getMyFarmId(): String? {
+    suspend fun getMyFarms(): List<FarmInfo> {
         val userId = SupabaseClient.client.auth.currentUserOrNull()?.id
-            ?: return null
+            ?: return emptyList()
 
-        val result = SupabaseClient.client.postgrest["farm_members"]
-            .select {
+        val membershipResult =
+            SupabaseClient.client.postgrest["farm_members"].select {
                 filter {
                     eq("user_id", userId)
                 }
             }
 
-        val json = kotlinx.serialization.json.Json.parseToJsonElement(result.data)
+        val memberships =
+            kotlinx.serialization.json.Json.parseToJsonElement(
+                membershipResult.data
+            ).jsonArray
 
-        val first = json.jsonArray.firstOrNull() ?: return null
+        val farms = mutableListOf<FarmInfo>()
 
-        return first.jsonObject["farm_id"]?.jsonPrimitive?.content
+        for (membership in memberships) {
+            val farmId = membership.jsonObject["farm_id"]
+                ?.jsonPrimitive?.content ?: continue
+
+            val farmResult =
+                SupabaseClient.client.postgrest["farms"].select {
+                    filter {
+                        eq("id", farmId)
+                    }
+                }
+
+            val farm = kotlinx.serialization.json.Json
+                .parseToJsonElement(farmResult.data)
+                .jsonArray
+                .firstOrNull() ?: continue
+
+            val farmName = farm.jsonObject["name"]
+                ?.jsonPrimitive?.content ?: "Peternakan"
+
+            farms.add(
+                FarmInfo(
+                    id = farmId,
+                    name = farmName
+                )
+            )
+        }
+
+        return farms
+    }
+
+    suspend fun getMyFarmId(): String? {
+        return getMyFarms().firstOrNull()?.id
     }
 }
