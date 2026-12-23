@@ -38,16 +38,11 @@ fun CreateFarmScreen(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        Text(
-            text = "Buat Peternakan",
-            fontSize = 23.sp
-        )
+        Text("Buat Peternakan", fontSize = 23.sp)
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        Text(
-            text = "Masukkan nama peternakan Anda."
-        )
+        Text("Masukkan nama peternakan Anda.")
 
         Spacer(modifier = Modifier.height(24.dp))
 
@@ -84,9 +79,7 @@ fun CreateFarmScreen(
                         val farmId = withContext(Dispatchers.IO) {
                             FarmRepository.createFarm(farmName)
                         }
-
                         onFarmCreated(farmId)
-
                     } catch (e: Exception) {
                         message = e.message
                             ?: "Gagal membuat peternakan."
@@ -107,8 +100,80 @@ fun CreateFarmScreen(
                     color = MaterialTheme.colorScheme.onPrimary
                 )
             } else {
-                Text("BUAT PETERNakan")
+                Text("BUAT PETERNAKAN")
             }
+        }
+    }
+}
+
+@Composable
+fun FarmListScreen(
+    farms: List<FarmInfo>,
+    onFarmSelected: (String) -> Unit,
+    onAddFarm: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp)
+    ) {
+        Text(
+            text = "IB FARM",
+            fontSize = 30.sp,
+            color = MaterialTheme.colorScheme.primary
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Text(
+            text = "Peternakan Saya",
+            fontSize = 24.sp
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Text("Pilih peternakan yang ingin Anda kelola.")
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        farms.forEach { farm ->
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 12.dp),
+                shape = RoundedCornerShape(14.dp)
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp)
+                ) {
+                    Text(
+                        text = farm.name,
+                        fontSize = 18.sp
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    Button(
+                        onClick = {
+                            onFarmSelected(farm.id)
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("PILIH PETERNAKAN")
+                    }
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        OutlinedButton(
+            onClick = onAddFarm,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp)
+        ) {
+            Text("+ TAMBAH PETERNAKAN")
         }
     }
 }
