@@ -1,6 +1,7 @@
 
 package com.ibfarm.app
 
+import io.github.jan.supabase.auth.handleDeeplinks
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.imePadding
@@ -24,11 +25,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        SupabaseClient.client.handleDeeplinks(intent)
 
         setContent {
             MaterialTheme {
@@ -36,9 +38,14 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+
+        SupabaseClient.client.handleDeeplinks(intent)
+    }
 }
-
-
 @Composable
 fun IBFarmAuth() {
     var loggedIn by remember { mutableStateOf(false) }
