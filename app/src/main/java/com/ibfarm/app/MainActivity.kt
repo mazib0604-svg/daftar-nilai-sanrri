@@ -490,44 +490,256 @@ fun ResetPasswordScreen(onSuccess: () -> Unit) {
     }
 }
 
+
 @Composable
 fun WelcomeScreen(onLogout: () -> Unit) {
-    val scope = rememberCoroutineScope()
+    var selectedTab by remember { mutableStateOf(0) }
+    var darkMode by remember { mutableStateOf(false) }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = "IB FARM",
-            fontSize = 34.sp,
-            color = androidx.compose.ui.graphics.Color(0xFF124B35),
-            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+    val green = androidx.compose.ui.graphics.Color(0xFF124B35)
+    val gold = androidx.compose.ui.graphics.Color(0xFFD4AF5A)
+
+    val colors = if (darkMode) {
+        darkColorScheme(
+            primary = androidx.compose.ui.graphics.Color(0xFF4CAF80),
+            secondary = gold,
+            background = androidx.compose.ui.graphics.Color(0xFF101A15),
+            surface = androidx.compose.ui.graphics.Color(0xFF1B2921)
         )
+    } else {
+        lightColorScheme(
+            primary = green,
+            secondary = gold,
+            background = androidx.compose.ui.graphics.Color(0xFFF4F7F4),
+            surface = androidx.compose.ui.graphics.Color.White
+        )
+    }
 
-        Spacer(modifier = Modifier.height(12.dp))
+    val menu = listOf("Home", "Indukan", "Produksi", "Pembesaran", "Laporan")
+    val emojis = listOf("⌂", "🐔", "🥚", "🐣", "▤")
 
-        Text("Login berhasil!")
+    MaterialTheme(colorScheme = colors) {
+        val scope = rememberCoroutineScope()
 
-        Spacer(modifier = Modifier.height(24.dp))
-
-        Button(
-            onClick = {
-                scope.launch {
-                    withContext(Dispatchers.IO) {
-                        SupabaseClient.client.auth.signOut()
+        Scaffold(
+            containerColor = colors.background,
+            bottomBar = {
+                NavigationBar(containerColor = colors.surface) {
+                    menu.forEachIndexed { index, title ->
+                        NavigationBarItem(
+                            selected = selectedTab == index,
+                            onClick = { selectedTab = index },
+                            icon = { Text(emojis[index]) },
+                            label = { Text(title) }
+                        )
                     }
-                    onLogout()
                 }
-            },
-            colors = ButtonDefaults.buttonColors(
-                containerColor = androidx.compose.ui.graphics.Color(0xFF124B35)
-            )
-        ) {
-            Text("Keluar Akun")
+            }
+        ) { padding ->
+
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .verticalScroll(rememberScrollState())
+                    .padding(20.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column {
+                        Text(
+                            "IB FARM",
+                            fontSize = 26.sp,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                            color = colors.primary
+                        )
+                        Text(
+                            "Manajemen Peternakan Ayam",
+                            fontSize = 12.sp,
+                            color = colors.onSurfaceVariant
+                        )
+                    }
+
+                    Row {
+                        TextButton(onClick = { darkMode = !darkMode }) {
+                            Text(if (darkMode) "☀️" else "🌙")
+                        }
+
+                        TextButton(
+                            onClick = {
+                                scope.launch {
+                                    withContext(Dispatchers.IO) {
+                                        SupabaseClient.client.auth.signOut()
+                                    }
+                                    onLogout()
+                                }
+                            }
+                        ) {
+                            Text("Keluar")
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                when (selectedTab) {
+                    0 -> {
+                        Text(
+                            "Selamat Datang!",
+                            fontSize = 23.sp,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                            color = colors.onBackground
+                        )
+
+                        Text(
+                            "Berikut ringkasan peternakan Anda.",
+                            color = colors.onSurfaceVariant
+                        )
+
+                        Spacer(modifier = Modifier.height(20.dp))
+
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(20.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = colors.primary
+                            )
+                        ) {
+                            Column(modifier = Modifier.padding(20.dp)) {
+                                Text(
+                                    "RINGKASAN PETERNAKAN",
+                                    color = androidx.compose.ui.graphics.Color.White,
+                                    fontSize = 13.sp,
+                                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                                )
+
+                                Spacer(modifier = Modifier.height(18.dp))
+
+                                val metrics = listOf(
+                                    "Jumlah Indukan" to "0 ekor",
+                                    "Telur Dierami" to "0 butir",
+                                    "DOC Menetas" to "0 ekor",
+                                    "Ayam Hidup" to "0 ekor",
+                                    "Ayam Terjual" to "0 ekor",
+                                    "Ayam Mati" to "0 ekor"
+                                )
+
+                                metrics.chunked(2).forEach { pair ->
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        pair.forEach { metric ->
+                                            Card(
+                                                modifier = Modifier.weight(1f),
+                                                colors = CardDefaults.cardColors(
+                                                    containerColor = androidx.compose.ui.graphics.Color.White.copy(
+                                                        alpha = 0.12f
+                                                    )
+                                                ),
+                                                shape = RoundedCornerShape(12.dp)
+                                            ) {
+                                                Column(
+                                                    modifier = Modifier.padding(12.dp)
+                                                ) {
+                                                    Text(
+                                                        metric.first,
+                                                        color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.8f),
+                                                        fontSize = 11.sp
+                                                    )
+
+                                                    Spacer(modifier = Modifier.height(6.dp))
+
+                                                    Text(
+                                                        metric.second,
+                                                        color = androidx.compose.ui.graphics.Color.White,
+                                                        fontSize = 18.sp,
+                                                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                    Spacer(modifier = Modifier.height(10.dp))
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(22.dp))
+
+                        Text(
+                            "Menu Utama",
+                            fontSize = 19.sp,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                            color = colors.onBackground
+                        )
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        val shortcuts = listOf(
+                            "🐔  Data Indukan" to 1,
+                            "🥚  Produksi Telur" to 2,
+                            "🐣  Pembesaran" to 3,
+                            "📊  Laporan" to 4
+                        )
+
+                        shortcuts.chunked(2).forEach { pair ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                pair.forEach { item ->
+                                    Card(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .height(90.dp),
+                                        onClick = { selectedTab = item.second },
+                                        colors = CardDefaults.cardColors(
+                                            containerColor = colors.surface
+                                        ),
+                                        shape = RoundedCornerShape(16.dp)
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxSize()
+                                                .padding(14.dp),
+                                            contentAlignment = Alignment.CenterStart
+                                        ) {
+                                            Text(
+                                                item.first,
+                                                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                                                color = colors.onSurface
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(12.dp))
+                        }
+                    }
+
+                    else -> {
+                        Text(
+                            menu[selectedTab],
+                            fontSize = 24.sp,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                            color = colors.primary
+                        )
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        Text(
+                            "Modul ${menu[selectedTab]} akan kita bangun pada tahap berikutnya.",
+                            color = colors.onSurfaceVariant
+                        )
+                    }
+                }
+            }
         }
     }
 }
