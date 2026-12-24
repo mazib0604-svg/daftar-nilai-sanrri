@@ -60,6 +60,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+
 @Composable
 fun IBFarmAuth(
     isPasswordRecovery: Boolean,
@@ -70,6 +71,7 @@ fun IBFarmAuth(
     var farms by remember { mutableStateOf<List<FarmInfo>>(emptyList()) }
     var selectedFarmId by remember { mutableStateOf<String?>(null) }
     var showCreateFarm by remember { mutableStateOf(false) }
+
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
@@ -77,9 +79,7 @@ fun IBFarmAuth(
             SupabaseClient.client.auth.currentSessionOrNull() != null
         }
 
-        if (!loggedIn) {
-            checking = false
-        }
+        checking = false
     }
 
     LaunchedEffect(loggedIn) {
@@ -120,16 +120,19 @@ fun IBFarmAuth(
             showCreateFarm = false
 
             scope.launch {
-    try {
-        farms = withContext(Dispatchers.IO) {
-            FarmRepository.getMyFarms()
-        }
-        selectedFarmId = newFarmId
-    } catch (e: Exception) {
-        selectedFarmId = null
-    }
-}
+                try {
+                    val updatedFarms = withContext(Dispatchers.IO) {
+                        FarmRepository.getMyFarms()
+                    }
 
+                    farms = updatedFarms
+                    selectedFarmId = newFarmId
+                } catch (e: Exception) {
+                    farms = emptyList()
+                    selectedFarmId = null
+                }
+            }
+        }
     } else if (selectedFarmId == null) {
         FarmListScreen(
             farms = farms,
@@ -154,10 +157,16 @@ fun IBFarmAuth(
                 showCreateFarm = true
             },
             onLogout = {
-                loggedIn = false
-                farms = emptyList()
-                selectedFarmId = null
-                showCreateFarm = false
+                scope.launch {
+                    withContext(Dispatchers.IO) {
+                        SupabaseClient.client.auth.signOut()
+                    }
+
+                    loggedIn = false
+                    farms = emptyList()
+                    selectedFarmId = null
+                    showCreateFarm = false
+                }
             }
         )
     }
@@ -675,39 +684,6 @@ Row(
     }
 }
 
-                    Column {
-                        Text(
-                            "IB FARM",
-                            fontSize = 26.sp,
-                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                            color = colors.primary
-                        )
-                        Text(
-                            "Manajemen Peternakan Ayam",
-                            fontSize = 12.sp,
-                            color = colors.onSurfaceVariant
-                        )
-                    }
-
-                    Row {
-                        TextButton(onClick = { darkMode = !darkMode }) {
-                            Text(if (darkMode) "☀️" else "🌙")
-                        }
-
-                        TextButton(
-                            onClick = {
-                                scope.launch {
-                                    withContext(Dispatchers.IO) {
-                                        SupabaseClient.client.auth.signOut()
-                                    }
-                                    onLogout()
-                                }
-                            }
-                        ) {
-                            Text("Keluar")
-                        }
-                    }
-                }
 
                 Spacer(modifier = Modifier.height(24.dp))
 
