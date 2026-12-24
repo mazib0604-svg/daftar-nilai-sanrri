@@ -74,7 +74,42 @@ object FarmRepository {
         return farms
     }
 
-    suspend fun getMyFarmId(): String? {
-        return getMyFarms().firstOrNull()?.id
+    suspend fun getCoops(farmId: String): List<CoopInfo> {
+    val result = SupabaseClient.client.postgrest["coops"].select {
+        filter {
+            eq("farm_id", farmId)
+        }
     }
+
+    val items = kotlinx.serialization.json.Json
+        .parseToJsonElement(result.data)
+        .jsonArray
+
+    return items.map { item ->
+        CoopInfo(
+            id = item.jsonObject["id"]?.jsonPrimitive?.content ?: "",
+            name = item.jsonObject["name"]?.jsonPrimitive?.content ?: "",
+            description = item.jsonObject["description"]
+                ?.jsonPrimitive?.content ?: ""
+        )
+    }
+}
+
+suspend fun createCoop(
+    farmId: String,
+    name: String,
+    description: String
+) {
+    SupabaseClient.client.postgrest["coops"].insert(
+        buildJsonObject {
+            put("farm_id", farmId)
+            put("name", name.trim())
+            put("description", description.trim())
+        }
+    )
+}
+
+suspend fun getMyFarmId(): String? {
+    return getMyFarms().firstOrNull()?.id
+}
 }
