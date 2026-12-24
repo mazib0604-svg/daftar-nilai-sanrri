@@ -621,14 +621,19 @@ val emojis = listOf("⌂", "🏠", "🐔", "🥚", "🐣", "▤")
                     menu.forEachIndexed { index, title ->
                         NavigationBarItem(
                             selected = selectedTab == index,
-                            onClick = {
-                             if (index == 1) {
-                                selectedTab = 1
+                          onClick = {
+                            if (selectedTab != index) {
+                                tabHistory.add(selectedTab)
+                                    }
+
+                        selectedTab = index
+
+                            if (index == 1) {
                                 showCoopScreen = true
-                            } else {
-                                selectedTab = index
-                                  }
-                                },
+                                } else {
+                                showCoopScreen = false
+                                }
+                            },
                             icon = { Text(emojis[index]) },
                             label = { Text(title) }
                         )
