@@ -11,6 +11,11 @@ import kotlinx.serialization.json.jsonPrimitive
 data class FarmInfo(
     val id: String,
     val name: String
+data class CoopInfo(
+    val id: String,
+    val name: String,
+    val description: String
+)
 )
 
 object FarmRepository {
