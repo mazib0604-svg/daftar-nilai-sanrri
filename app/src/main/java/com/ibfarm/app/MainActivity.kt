@@ -577,6 +577,7 @@ fun WelcomeScreen(
 ) {
     var selectedTab by remember { mutableStateOf(0) }
     var darkMode by remember { mutableStateOf(false) }
+    var showCoopScreen by remember { mutableStateOf(false) }
 
     val green = androidx.compose.ui.graphics.Color(0xFF124B35)
     val gold = androidx.compose.ui.graphics.Color(0xFFD4AF5A)
@@ -784,12 +785,12 @@ Row(
                         Spacer(modifier = Modifier.height(12.dp))
 
                         val shortcuts = listOf(
-    "🏠  Data Kandang" to 1,
-    "🐔  Data Indukan" to 2,
-    "🥚  Produksi Telur" to 3,
-    "🐣  Pembesaran" to 4,
-    "📊  Laporan" to 5
-)
+                                       "🏠  Data Kandang" to 1,
+                                       "🐔  Data Indukan" to 2,
+                                       "🥚  Produksi Telur" to 3,
+                                       "🐣  Pembesaran" to 4,
+                                       "📊  Laporan" to 5
+                         )
 
                         shortcuts.chunked(2).forEach { pair ->
                             Row(
