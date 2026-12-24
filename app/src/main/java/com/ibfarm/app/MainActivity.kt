@@ -578,6 +578,8 @@ fun WelcomeScreen(
 ) {
     var selectedTab by remember { mutableStateOf(0) }
     val tabHistory = remember { mutableStateListOf<Int>() }
+    var darkMode by remember { mutableStateOf(false) }
+    var showCoopScreen by remember { mutableStateOf(false) }
     BackHandler {
             if (showCoopScreen) {
                 showCoopScreen = false
@@ -585,8 +587,6 @@ fun WelcomeScreen(
         selectedTab = tabHistory.removeAt(tabHistory.lastIndex)
     }
 }
-    var darkMode by remember { mutableStateOf(false) }
-    var showCoopScreen by remember { mutableStateOf(false) }
     if (showCoopScreen) {
     CoopScreen(
         farmId = farmId,
