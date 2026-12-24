@@ -578,6 +578,15 @@ fun WelcomeScreen(
     var selectedTab by remember { mutableStateOf(0) }
     var darkMode by remember { mutableStateOf(false) }
     var showCoopScreen by remember { mutableStateOf(false) }
+    if (showCoopScreen) {
+    CoopScreen(
+        farmId = farmId,
+        onBack = {
+            showCoopScreen = false
+        }
+    )
+    return
+}
 
     val green = androidx.compose.ui.graphics.Color(0xFF124B35)
     val gold = androidx.compose.ui.graphics.Color(0xFFD4AF5A)
