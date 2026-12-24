@@ -148,8 +148,9 @@ fun IBFarmAuth(
             it.id == selectedFarmId
         }
 
-        WelcomeScreen(
-            farmName = selectedFarm?.name ?: "Peternakan",
+    WelcomeScreen(
+      farmId = selectedFarmId ?: "",
+      farmName = selectedFarm?.name ?: "Peternakan",
             onChangeFarm = {
                 selectedFarmId = null
             },
@@ -568,6 +569,7 @@ fun ResetPasswordScreen(onSuccess: () -> Unit) {
 
 @Composable
 fun WelcomeScreen(
+    farmId: String,
     farmName: String,
     onChangeFarm: () -> Unit,
     onAddFarm: () -> Unit,
