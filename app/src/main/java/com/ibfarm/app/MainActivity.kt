@@ -67,20 +67,35 @@ fun IBFarmAuth(
 ) {
     var loggedIn by remember { mutableStateOf(false) }
     var checking by remember { mutableStateOf(true) }
-    var farmId by remember { mutableStateOf<String?>(null) }
+    var farms by remember { mutableStateOf<List<FarmInfo>>(emptyList()) }
+    var selectedFarmId by remember { mutableStateOf<String?>(null) }
+    var showCreateFarm by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
-    LaunchedEffect(loggedIn) {
+    LaunchedEffect(Unit) {
         loggedIn = withContext(Dispatchers.IO) {
             SupabaseClient.client.auth.currentSessionOrNull() != null
         }
 
-        if (loggedIn && !isPasswordRecovery) {
-            farmId = withContext(Dispatchers.IO) {
-                FarmRepository.getMyFarmId()
-            }
+        if (!loggedIn) {
+            checking = false
         }
+    }
 
-        checking = false
+    LaunchedEffect(loggedIn) {
+        if (loggedIn && !isPasswordRecovery) {
+            checking = true
+
+            try {
+                farms = withContext(Dispatchers.IO) {
+                    FarmRepository.getMyFarms()
+                }
+            } catch (e: Exception) {
+                farms = emptyList()
+            }
+
+            checking = false
+        }
     }
 
     if (checking) {
@@ -97,21 +112,56 @@ fun IBFarmAuth(
         }
     } else if (!loggedIn) {
         LoginScreen {
-            loggedIn = true
             checking = true
+            loggedIn = true
         }
-    } else if (farmId == null) {
+    } else if (showCreateFarm || farms.isEmpty()) {
         CreateFarmScreen { newFarmId ->
-            farmId = newFarmId
+            showCreateFarm = false
+
+            scope.launch {
+    try {
+        farms = withContext(Dispatchers.IO) {
+            FarmRepository.getMyFarms()
         }
-    } else {
-        WelcomeScreen {
-            loggedIn = false
-            farmId = null
-        }
+        selectedFarmId = newFarmId
+    } catch (e: Exception) {
+        selectedFarmId = null
     }
 }
 
+    } else if (selectedFarmId == null) {
+        FarmListScreen(
+            farms = farms,
+            onFarmSelected = { farmId ->
+                selectedFarmId = farmId
+            },
+            onAddFarm = {
+                showCreateFarm = true
+            }
+        )
+    } else {
+        val selectedFarm = farms.firstOrNull {
+            it.id == selectedFarmId
+        }
+
+        WelcomeScreen(
+            farmName = selectedFarm?.name ?: "Peternakan",
+            onChangeFarm = {
+                selectedFarmId = null
+            },
+            onAddFarm = {
+                showCreateFarm = true
+            },
+            onLogout = {
+                loggedIn = false
+                farms = emptyList()
+                selectedFarmId = null
+                showCreateFarm = false
+            }
+        )
+    }
+}
 
 @Composable
 fun LoginScreen(onLoginSuccess: () -> Unit) {
@@ -508,7 +558,12 @@ fun ResetPasswordScreen(onSuccess: () -> Unit) {
 
 
 @Composable
-fun WelcomeScreen(onLogout: () -> Unit) {
+fun WelcomeScreen(
+    farmName: String,
+    onChangeFarm: () -> Unit,
+    onAddFarm: () -> Unit,
+    onLogout: () -> Unit
+) {
     var selectedTab by remember { mutableStateOf(0) }
     var darkMode by remember { mutableStateOf(false) }
 
@@ -560,11 +615,66 @@ fun WelcomeScreen(onLogout: () -> Unit) {
                     .verticalScroll(rememberScrollState())
                     .padding(20.dp)
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+                
+Row(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.SpaceBetween,
+    verticalAlignment = Alignment.CenterVertically
+) {
+    Column(modifier = Modifier.weight(1f)) {
+        Text(
+            "IB FARM",
+            fontSize = 26.sp,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+            color = colors.primary
+        )
+
+        Text(
+            "Manajemen Peternakan Ayam",
+            fontSize = 12.sp,
+            color = colors.onSurfaceVariant
+        )
+
+        Spacer(modifier = Modifier.height(6.dp))
+
+        Text(
+            farmName,
+            fontSize = 16.sp,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+            color = colors.primary
+        )
+    }
+
+    Column(
+        horizontalAlignment = Alignment.End
+    ) {
+        TextButton(onClick = { darkMode = !darkMode }) {
+            Text(if (darkMode) "☀️" else "🌙")
+        }
+
+        TextButton(onClick = onChangeFarm) {
+            Text("Pindah")
+        }
+
+        TextButton(onClick = onAddFarm) {
+            Text("+ Tambah")
+        }
+
+        TextButton(
+            onClick = {
+                scope.launch {
+                    withContext(Dispatchers.IO) {
+                        SupabaseClient.client.auth.signOut()
+                    }
+                    onLogout()
+                }
+            }
+        ) {
+            Text("Keluar")
+        }
+    }
+}
+
                     Column {
                         Text(
                             "IB FARM",
