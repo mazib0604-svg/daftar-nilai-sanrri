@@ -597,9 +597,8 @@ fun WelcomeScreen(
         )
     }
 
-    val menu = listOf("Home", "Indukan", "Produksi", "Pembesaran", "Laporan")
-    val emojis = listOf("⌂", "🐔", "🥚", "🐣", "▤")
-
+    val menu = listOf("Home", "Kandang", "Indukan", "Produksi", "Pembesaran", "Laporan")
+val emojis = listOf("⌂", "🏠", "🐔", "🥚", "🐣", "▤")
     MaterialTheme(colorScheme = colors) {
         val scope = rememberCoroutineScope()
 
@@ -785,11 +784,12 @@ Row(
                         Spacer(modifier = Modifier.height(12.dp))
 
                         val shortcuts = listOf(
-                            "🐔  Data Indukan" to 1,
-                            "🥚  Produksi Telur" to 2,
-                            "🐣  Pembesaran" to 3,
-                            "📊  Laporan" to 4
-                        )
+    "🏠  Data Kandang" to 1,
+    "🐔  Data Indukan" to 2,
+    "🥚  Produksi Telur" to 3,
+    "🐣  Pembesaran" to 4,
+    "📊  Laporan" to 5
+)
 
                         shortcuts.chunked(2).forEach { pair ->
                             Row(
