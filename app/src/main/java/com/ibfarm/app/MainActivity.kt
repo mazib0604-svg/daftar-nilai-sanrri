@@ -582,8 +582,9 @@ fun WelcomeScreen(
     CoopScreen(
         farmId = farmId,
         onBack = {
-            showCoopScreen = false
-        }
+    showCoopScreen = false
+    selectedTab = 0
+}
     )
     return
 }
@@ -619,7 +620,14 @@ val emojis = listOf("⌂", "🏠", "🐔", "🥚", "🐣", "▤")
                     menu.forEachIndexed { index, title ->
                         NavigationBarItem(
                             selected = selectedTab == index,
-                            onClick = { selectedTab = index },
+                            onClick = {
+                             if (index == 1) {
+                                selectedTab = 1
+                                showCoopScreen = true
+                            } else {
+                                selectedTab = index
+                                  }
+                                },
                             icon = { Text(emojis[index]) },
                             label = { Text(title) }
                         )
