@@ -576,6 +576,7 @@ fun WelcomeScreen(
     onLogout: () -> Unit
 ) {
     var selectedTab by remember { mutableStateOf(0) }
+    val tabHistory = remember { mutableStateListOf<Int>() }
     var darkMode by remember { mutableStateOf(false) }
     var showCoopScreen by remember { mutableStateOf(false) }
     if (showCoopScreen) {
