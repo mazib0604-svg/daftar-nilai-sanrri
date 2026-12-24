@@ -1,6 +1,7 @@
 
 package com.ibfarm.app
 
+import androidx.activity.compose.BackHandler
 import io.github.jan.supabase.auth.handleDeeplinks
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -577,6 +578,13 @@ fun WelcomeScreen(
 ) {
     var selectedTab by remember { mutableStateOf(0) }
     val tabHistory = remember { mutableStateListOf<Int>() }
+    BackHandler {
+            if (showCoopScreen) {
+                showCoopScreen = false
+        } else if (tabHistory.isNotEmpty()) {
+        selectedTab = tabHistory.removeAt(tabHistory.lastIndex)
+    }
+}
     var darkMode by remember { mutableStateOf(false) }
     var showCoopScreen by remember { mutableStateOf(false) }
     if (showCoopScreen) {
