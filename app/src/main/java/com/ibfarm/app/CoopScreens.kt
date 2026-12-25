@@ -147,6 +147,7 @@ fun CoopScreen(
         }
     }
 
+  
     if (showForm) {
         AlertDialog(
             onDismissRequest = {
@@ -188,7 +189,32 @@ fun CoopScreen(
                                             description = description
                                         )
                                     }
-                                        if (selectedCoop != null) {
+
+                                    showForm = false
+                                    loadCoops()
+                                } catch (e: Exception) {
+                                    message = "Gagal menyimpan kandang: ${e.message}"
+                                }
+                            }
+                        }
+                    }
+                ) {
+                    Text("SIMPAN")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        showForm = false
+                    }
+                ) {
+                    Text("BATAL")
+                }
+            }
+        )
+    }
+
+    if (selectedCoop != null) {
         AlertDialog(
             onDismissRequest = {
                 if (!deleting) {
@@ -238,30 +264,6 @@ fun CoopScreen(
                     enabled = !deleting,
                     onClick = {
                         selectedCoop = null
-                    }
-                ) {
-                    Text("BATAL")
-                }
-            }
-        )
-    }
-
-                                    showForm = false
-                                    loadCoops()
-                                } catch (e: Exception) {
-                                    message = "Gagal menyimpan kandang: ${e.message}"
-                                }
-                            }
-                        }
-                    }
-                ) {
-                    Text("SIMPAN")
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = {
-                        showForm = false
                     }
                 ) {
                     Text("BATAL")
