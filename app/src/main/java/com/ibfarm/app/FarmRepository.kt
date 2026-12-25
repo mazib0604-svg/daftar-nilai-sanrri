@@ -80,10 +80,12 @@ object FarmRepository {
         return farms
     }
 
-    suspend fun getCoops(farmId: String): List<CoopInfo> {
+   
+suspend fun getCoops(farmId: String): List<CoopInfo> {
     val result = SupabaseClient.client.postgrest["coops"].select {
         filter {
             eq("farm_id", farmId)
+            eq("is_archived", false)
         }
     }
 
