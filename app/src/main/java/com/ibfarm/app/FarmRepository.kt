@@ -125,6 +125,16 @@ suspend fun archiveCoop(coopId: String) {
         }
     }
 }
+
+suspend fun deleteArchivedCoop(coopId: String) {
+    SupabaseClient.client.postgrest["coops"].delete {
+        filter {
+            eq("id", coopId)
+            eq("is_archived", true)
+        }
+    }
+}
+
 suspend fun getMyFarmId(): String? {
     return getMyFarms().firstOrNull()?.id
 }
