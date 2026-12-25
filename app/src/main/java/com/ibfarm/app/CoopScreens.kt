@@ -26,7 +26,7 @@ fun CoopScreen(
     var description by remember { mutableStateOf("") }
     var message by remember { mutableStateOf("") }
     var selectedCoop by remember { mutableStateOf<CoopInfo?>(null) }
-    var deleting by remember { mutableStateOf(false) }
+    var archiving by remember { mutableStateOf(false) }
 
     val scope = rememberCoroutineScope()
 
@@ -217,26 +217,26 @@ fun CoopScreen(
     if (selectedCoop != null) {
         AlertDialog(
             onDismissRequest = {
-                if (!deleting) {
+                if (! archiving) {
                     selectedCoop = null
                 }
             },
             title = {
-                Text("Hapus Kandang?")
+                Text("Arsipkan Kandang?")
             },
             text = {
                 Text(
-                    "Apakah kamu yakin ingin menghapus kandang ${selectedCoop?.name}?"
+                    "Apakah kamu yakin ingin mengarsipkan kandang ${selectedCoop?.name}?"
                 )
             },
             confirmButton = {
                 Button(
-                    enabled = !deleting,
+                    enabled = ! archiving,
                     onClick = {
                         val coop = selectedCoop ?: return@Button
 
                         scope.launch {
-                            deleting = true
+                             archiving = true
 
                             try {
                                 withContext(Dispatchers.IO) {
@@ -248,7 +248,7 @@ fun CoopScreen(
                             } catch (e: Exception) {
                                 message = "Gagal menghapus kandang: ${e.message}"
                             } finally {
-                                deleting = false
+                                 archiving = false
                             }
                         }
                     },
@@ -256,12 +256,12 @@ fun CoopScreen(
                         containerColor = MaterialTheme.colorScheme.error
                     )
                 ) {
-                    Text(if (deleting) "MENGHAPUS..." else "HAPUS")
+                    Text(if ( archiving) "MENGARSIPKAN..." else "ARSIPKAN")
                 }
             },
             dismissButton = {
                 TextButton(
-                    enabled = !deleting,
+                    enabled = ! archiving,
                     onClick = {
                         selectedCoop = null
                     }
