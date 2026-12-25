@@ -146,6 +146,16 @@ suspend fun archiveCoop(coopId: String) {
         }
     }
 }
+suspend fun restoreCoop(coopId: String) {
+    SupabaseClient.client.postgrest["coops"].update({
+        set("is_archived", false)
+    }) {
+        filter {
+            eq("id", coopId)
+            eq("is_archived", true)
+        }
+    }
+}
 
 suspend fun deleteArchivedCoop(coopId: String) {
     SupabaseClient.client.postgrest["coops"].delete {
