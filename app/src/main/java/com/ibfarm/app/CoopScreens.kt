@@ -25,6 +25,8 @@ fun CoopScreen(
     var name by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
     var message by remember { mutableStateOf("") }
+    var selectedCoop by remember { mutableStateOf<CoopInfo?>(null) }
+    var deleting by remember { mutableStateOf(false) }
 
     val scope = rememberCoroutineScope()
 
