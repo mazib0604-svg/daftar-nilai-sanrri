@@ -1,6 +1,9 @@
 
 package com.ibfarm.app
 
+import android.app.Activity
+import android.widget.Toast
+import androidx.compose.ui.platform.LocalContext
 import androidx.activity.compose.BackHandler
 import io.github.jan.supabase.auth.handleDeeplinks
 import androidx.compose.foundation.rememberScrollState
@@ -580,11 +583,26 @@ fun WelcomeScreen(
     val tabHistory = remember { mutableStateListOf<Int>() }
     var darkMode by remember { mutableStateOf(false) }
     var showCoopScreen by remember { mutableStateOf(false) }
+    var lastBackPressed by remember { mutableLongStateOf(0L) }
+    val context = LocalContext.current
     BackHandler {
-            if (showCoopScreen) {
-                showCoopScreen = false
-        } else if (tabHistory.isNotEmpty()) {
+    if (showCoopScreen) {
+        showCoopScreen = false
+    } else if (tabHistory.isNotEmpty()) {
         selectedTab = tabHistory.removeAt(tabHistory.lastIndex)
+    } else {
+        val currentTime = System.currentTimeMillis()
+
+        if (currentTime - lastBackPressed < 2000) {
+            (context as? Activity)?.finish()
+        } else {
+            lastBackPressed = currentTime
+            Toast.makeText(
+                context,
+                "Tekan sekali lagi untuk keluar",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
     }
 }
     if (showCoopScreen) {
