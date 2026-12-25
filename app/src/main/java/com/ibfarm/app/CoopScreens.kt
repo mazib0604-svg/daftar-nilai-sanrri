@@ -188,6 +188,63 @@ fun CoopScreen(
                                             description = description
                                         )
                                     }
+                                        if (selectedCoop != null) {
+        AlertDialog(
+            onDismissRequest = {
+                if (!deleting) {
+                    selectedCoop = null
+                }
+            },
+            title = {
+                Text("Hapus Kandang?")
+            },
+            text = {
+                Text(
+                    "Apakah kamu yakin ingin menghapus kandang ${selectedCoop?.name}?"
+                )
+            },
+            confirmButton = {
+                Button(
+                    enabled = !deleting,
+                    onClick = {
+                        val coop = selectedCoop ?: return@Button
+
+                        scope.launch {
+                            deleting = true
+
+                            try {
+                                withContext(Dispatchers.IO) {
+                                    FarmRepository.deleteCoop(coop.id)
+                                }
+
+                                selectedCoop = null
+                                loadCoops()
+                            } catch (e: Exception) {
+                                message = "Gagal menghapus kandang: ${e.message}"
+                            } finally {
+                                deleting = false
+                            }
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error
+                    )
+                ) {
+                    Text(if (deleting) "MENGHAPUS..." else "HAPUS")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    enabled = !deleting,
+                    onClick = {
+                        selectedCoop = null
+                    }
+                ) {
+                    Text("BATAL")
+                }
+            }
+        )
+    }
 
                                     showForm = false
                                     loadCoops()
