@@ -116,8 +116,10 @@ suspend fun createCoop(
         }
     )
 }
-suspend fun deleteCoop(coopId: String) {
-    SupabaseClient.client.postgrest["coops"].delete {
+suspend fun archiveCoop(coopId: String) {
+    SupabaseClient.client.postgrest["coops"].update({
+        set("is_archived", true)
+    }) {
         filter {
             eq("id", coopId)
         }
