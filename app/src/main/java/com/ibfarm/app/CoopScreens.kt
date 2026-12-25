@@ -240,7 +240,7 @@ fun CoopScreen(
 
                             try {
                                 withContext(Dispatchers.IO) {
-                                    FarmRepository.deleteCoop(coop.id)
+                                    FarmRepository.archiveCoop(coop.id)
                                 }
 
                                 selectedCoop = null
