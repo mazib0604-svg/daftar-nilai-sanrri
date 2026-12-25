@@ -102,6 +102,27 @@ suspend fun getCoops(farmId: String): List<CoopInfo> {
         )
     }
 }
+suspend fun getArchivedCoops(farmId: String): List<CoopInfo> {
+    val result = SupabaseClient.client.postgrest["coops"].select {
+        filter {
+            eq("farm_id", farmId)
+            eq("is_archived", true)
+        }
+    }
+
+    val items = kotlinx.serialization.json.Json
+        .parseToJsonElement(result.data)
+        .jsonArray
+
+    return items.map { item ->
+        CoopInfo(
+            id = item.jsonObject["id"]?.jsonPrimitive?.content ?: "",
+            name = item.jsonObject["name"]?.jsonPrimitive?.content ?: "",
+            description = item.jsonObject["description"]
+                ?.jsonPrimitive?.content ?: ""
+        )
+    }
+}
 
 suspend fun createCoop(
     farmId: String,
