@@ -128,6 +128,18 @@ fun CoopScreen(
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Text(coop.description)
                             }
+                            Spacer(modifier = Modifier.height(10.dp))
+
+                            TextButton(
+                                onClick = {
+                                    selectedCoop = coop
+                                },
+                            colors = ButtonDefaults.textButtonColors(
+                                contentColor = MaterialTheme.colorScheme.error
+                            )
+                        ) {
+                            Text("HAPUS KANDANG")
+                            }
                         }
                     }
                 }
