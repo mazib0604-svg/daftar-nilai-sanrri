@@ -114,7 +114,13 @@ suspend fun createCoop(
         }
     )
 }
-
+suspend fun deleteCoop(coopId: String) {
+    SupabaseClient.client.postgrest["coops"].delete {
+        filter {
+            eq("id", coopId)
+        }
+    }
+}
 suspend fun getMyFarmId(): String? {
     return getMyFarms().firstOrNull()?.id
 }
