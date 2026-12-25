@@ -138,7 +138,7 @@ fun CoopScreen(
                                 contentColor = MaterialTheme.colorScheme.error
                             )
                         ) {
-                            Text("HAPUS KANDANG")
+                            Text("ARSIPKAN KANDANG")
                             }
                         }
                     }
